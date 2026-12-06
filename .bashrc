@@ -14,6 +14,9 @@
 #
 ###############################################################################
 
+# Some SSH clients (e.g. Termius on iOS) don't send a locale; default to UTF-8
+[[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
+
 # Definitions
 rcrev="$(echo '$Revision: 1.29 $' | sed -e 's/\$//g' -e 's/ $//')"
 whorang="$(/usr/bin/basename "$(ps -p $PPID -o command= | sed -e 's/^[-.]//' -e 's#/bin/bash ##')")"

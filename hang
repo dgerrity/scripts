@@ -18,7 +18,7 @@ function self-solve() {
     done
     pat=
     for ((i=0; i<len; i++)); do
-	[[ ${1:i:1} == ${1:lastv:1} ]] && pat="${pat}${1:lastv:1}" || pat="${pat}."
+	[[ ${1:i:1} == "${1:lastv:1}" ]] && pat="${pat}${1:lastv:1}" || pat="${pat}."
     done
     badguesses=""
     let attempts=1
@@ -29,7 +29,7 @@ function self-solve() {
 	echo -en "Trying ${best} against ${pat} "
 	oldpat="${pat}"
 	for ((i=0; i<len; i++)); do
-	    [[ ${1:i:1} == ${best} ]] && pat="${pat:0:i}${best}${pat:i+1}"
+	    [[ ${1:i:1} == "${best}" ]] && pat="${pat:0:i}${best}${pat:i+1}"
 	done
 	echo ${pat}
 	[[ "${oldpat}" == "${pat}" ]] && badguesses="${badguesses}${best}"
@@ -93,7 +93,7 @@ function hangs() {
     dict=${DEFAULT_DICT:-/usr/share/dict/words}
     rm -f ~/.tmp
     echo "${DEFAULT_DICT}" | tr "|" "\n" | while read dict; do
-	grep -ix "${1}" "${dict}" | tr [A-Z] [a-z] | grep -v "${grepstr}" | sort | uniq >> ~/.tmp
+	grep -ix "${1}" "${dict}" | tr '[:upper:]' '[:lower:]' | grep -v "${grepstr}" | sort | uniq >> ~/.tmp
     done
     cat ~/.tmp
     list=$(echo "a b c d e f g h i j k l m n o p q r s t u v w x y z" | \

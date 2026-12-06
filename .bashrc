@@ -28,7 +28,7 @@ function cbasename() { echo $(/usr/bin/basename $(echo "${*}" | sed 's/^-//')); 
 function clog() {
     [[ "${whorang:0:5}" == "login" ]] && let shlvl=0 || let shlvl=${SHLVL}-1
     sp=$(printf "%$((${shlvl}*4))s" " ")
-    echo "$(date "+%Y-%m-%d %H:%M:%S")${sp}$(cbasename $0) $@" >> "${lf}"
+    echo "$(date "+%Y-%m-%d %H:%M:%S")${sp}$(cbasename $0) $*" >> "${lf}"
 }
 
 [[ -d /opt/homebrew/sbin ]] &&  [[ ! "${PATH}" =~ /opt/homebrew/sbin ]] && PATH="/opt/homebrew/sbin:${PATH}"

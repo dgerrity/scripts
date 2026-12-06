@@ -14,8 +14,8 @@ function get_valid_shapes() {
 function list_instances() {
     # list_instances( compartment_id )
     local pc
-    [[ ${1} ]] && pc=${1} || [[ ${prod_compartment} ]] && pc=${prod_compartment}
-    [[ ! {pc} ]] && echo "$0 called without a compartment ID" && return 1
+    pc="${1:-${prod_compartment}}"
+    [[ -z "${pc}" ]] && echo "$0 called without a compartment ID" && return 1
     echo "List running instances in the production compartment"
     echo "$ oci compute instance list --compartment-id ${pc}"
     oci compute instance list --compartment-id "${pc}"

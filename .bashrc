@@ -14,6 +14,9 @@
 #
 ###############################################################################
 
+# Some SSH clients (e.g. Termius on iOS) don't send a locale; default to UTF-8
+[[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
+
 # Definitions
 rcrev="$(echo '$Revision: 1.29 $' | sed -e 's/\$//g' -e 's/ $//')"
 whorang="$(/usr/bin/basename "$(ps -p $PPID -o command= | sed -e 's/^[-.]//' -e 's#/bin/bash ##')")"
@@ -28,7 +31,7 @@ function cbasename() { echo $(/usr/bin/basename $(echo "${*}" | sed 's/^-//')); 
 function clog() {
     [[ "${whorang:0:5}" == "login" ]] && let shlvl=0 || let shlvl=${SHLVL}-1
     sp=$(printf "%$((${shlvl}*4))s" " ")
-    echo "$(date "+%Y-%m-%d %H:%M:%S")${sp}$(cbasename $0) $@" >> "${lf}"
+    echo "$(date "+%Y-%m-%d %H:%M:%S")${sp}$(cbasename $0) $*" >> "${lf}"
 }
 
 [[ -d /opt/homebrew/sbin ]] &&  [[ ! "${PATH}" =~ /opt/homebrew/sbin ]] && PATH="/opt/homebrew/sbin:${PATH}"

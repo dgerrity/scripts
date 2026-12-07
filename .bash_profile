@@ -175,7 +175,7 @@ function tell() {
     str="${quote}tell app \"${1}\" to"
     shift
     [[ "${1}" == "to" ]] && shift
-    for i in ${@}; do
+    for i in "$@"; do
 	i_no_space="$(echo ${i} | sed 's/ //g')"
 	[[ ${#i} -ne ${#i_no_space} ]] && p="\"${i}\"" || p="${i}"
 	str="${str} ${p}"
@@ -713,7 +713,7 @@ function slack() {
 	shift
     fi
     msg="$*"
-    str="osascript -e 'tell script \"Slack\" to send message \""${msg}"\" "${userchan}"'"
+    str="osascript -e 'tell script \"Slack\" to send message \""${msg}"\" "${userchannel}"'"
     eval "${str}"
 }
 

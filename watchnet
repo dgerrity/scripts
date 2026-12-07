@@ -53,7 +53,7 @@ function doff()      { [[ ${o_debug}   ]]    && set +x;        }
 function getLock() {
     enter $FUNCNAME $LINENO "$@"
     if [[ -a "${lock}" ]]; then announce "Exiting -- lock file exists."; exit 1; fi
-    trap 'rm -f "${lock}"; log "aborted."; exit 1' INT TERM HUP KILL
+    trap 'rm -f "${lock}"; log "aborted."; exit 1' INT TERM HUP
     trap 'rm -f "${lock}"; exit 0' EXIT
     lockfile -r 2 "${lock}"
 }

@@ -659,7 +659,7 @@ function dictadd() {
     read -p "Insert ${1}? [n] " ans
 	[[ "${ans}" != "y" ]] && return 1
     printf '%s\n' "${1}" >> "${DEFAULT_DICT}"
-    LC_ALL_C=C sort -u "${DEFAULT_DICT}" > "${DEFAULT_DICT}.tmp"
+    LC_ALL=C sort -u "${DEFAULT_DICT}" > "${DEFAULT_DICT}.tmp"
     mv "${DEFAULT_DICT}.tmp" "${DEFAULT_DICT}"
     grep -C3 -x "${1}" "${DEFAULT_DICT}"
 }
@@ -1098,7 +1098,6 @@ for i in ${localhosts};  do eval export ${i}=\"${i}.local\"; done
     ip=$(ifconfig | grep "inet " | cut -f2 -d' ')
 [[ "${ip:0:9}" == "192.168.4" ]] && for i in ${homehosts}; do eval export ${i}=\"${i}.local\"; done
 
-[[ -r ~/Dropbox/Library/share/dict/altscrab ]] && export DEFAULT_DICT=~/Dropbox/Library/share/dict/altscrab
 [[ -r ~/Library/altscrab ]] && export DEFAULT_DICT=~/Library/altscrab
 
 if [[ -r "${HOME}/Oracle/Oracle Content/Secure/Locker" ]]; then

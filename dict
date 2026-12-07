@@ -4,7 +4,7 @@ set -o pipefail
 export LC_ALL=C
 
 PROGRAM=${0##*/}
-VERSION=1.0.0
+VERSION=1.1.0
 verbose=false
 mode=match
 declare -a requested_dicts=()
@@ -44,8 +44,10 @@ Examples:
 
 PATTERN uses grep's basic regular expressions and must match the whole word.
 For compatibility, digits 1 through 5 expand to that many dots.
-Explore treats FRAGMENT literally and uses its first occurrence in each word
-when counting complete prefixes and suffixes. Translation requires a browser
+Explore (built for NYT Quartiles, where tiles are 2-4 letters) treats FRAGMENT
+literally, uses its first occurrence in each word, and lists the most common
+2-4 letter chunks just before and after it, plus words that are the fragment
+and exactly one tile. Translation requires a browser
 and internet access; no API key or text-translation service is embedded.
 EOF
 }
@@ -132,14 +134,28 @@ explore_fragment() {
     fragment=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
     [[ -n $fragment ]] || die 'explore fragment cannot be empty'
 
+    # Built for NYT Quartiles: tiles are 2-4 letters, so report the 2-4 letter
+    # chunks that sit next to the fragment, and words that are the fragment
+    # plus exactly one tile on either side.
     awk -v fragment="$fragment" '
-    function label(s) { return s == "" ? "[boundary]" : s }
-    function ranked(title, values, total,    key,cmd) {
+    function ranked(title, values,    len, key, cmd) {
         print ""
         print title
-        cmd = "sort -k1,1nr -k2,2 | head -5"
-        for (key in values)
-            printf "%d\t%s\n", values[key], label(key) | cmd
+        for (len = 2; len <= 4; len++) {
+            printf "  %d:", len
+            cmd = "sort -k1,1nr -k2,2 | head -8 | awk '\''{printf \"  %s %d\", $2, $1}'\''"
+            for (key in values)
+                if (length(key) == len) printf "%d\t%s\n", values[key], key | cmd
+            close(cmd)
+            print ""
+        }
+    }
+    function words(title, list, n,    cmd) {
+        print ""
+        printf "%s (%d)\n", title, n
+        if (!n) { print "  (none)"; return }
+        cmd = "sort | head -20 | paste -sd \" \" - | fold -s -w 76 | sed \"s/^/  /\""
+        printf "%s", list | cmd
         close(cmd)
     }
     {
@@ -149,23 +165,20 @@ explore_fragment() {
         total++
         prefix = substr(word, 1, position - 1)
         suffix = substr(word, position + length(fragment))
-        prefixes[prefix]++
-        suffixes[suffix]++
-        before[(prefix == "" ? "[start]" : substr(prefix, length(prefix), 1))]++
-        after[(suffix == "" ? "[end]" : substr(suffix, 1, 1))]++
-        if (prefix == "") begins++
-        if (suffix == "") ends++
+        if (prefix == "" && length(suffix) >= 2 && length(suffix) <= 4) { plus_after = plus_after word "\n"; n_after++ }
+        if (suffix == "" && length(prefix) >= 2 && length(prefix) <= 4) { plus_before = plus_before word "\n"; n_before++ }
+        for (len = 2; len <= 4; len++) {
+            if (length(suffix) >= len) after[substr(suffix, 1, len)]++
+            if (length(prefix) >= len) before[substr(prefix, length(prefix) - len + 1)]++
+        }
     }
     END {
-        printf "Fragment: %s\n", fragment
-        printf "Matching words: %d\n", total
+        printf "Fragment: %s   (%d words contain it)\n", fragment, total
         if (!total) exit
-        printf "Begin with fragment: %d (%.1f%%)\n", begins, 100 * begins / total
-        printf "End with fragment:   %d (%.1f%%)\n", ends, 100 * ends / total
-        ranked("Top complete prefixes (before first occurrence):", prefixes, total)
-        ranked("Top complete suffixes (after first occurrence):", suffixes, total)
-        ranked("Immediate preceding characters:", before, total)
-        ranked("Immediate following characters:", after, total)
+        ranked("Most common 2-4 letter chunks right BEFORE " fragment ":", before)
+        ranked("Most common 2-4 letter chunks right AFTER " fragment ":", after)
+        words("Words = " fragment " + one tile", plus_after, n_after)
+        words("Words = one tile + " fragment, plus_before, n_before)
     }
     ' "${requested_dicts[@]}"
 }
